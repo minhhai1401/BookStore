@@ -1,0 +1,146 @@
+﻿@model MvcBookStore.Models.KHACHHANG
+@{
+    ViewBag.Title = "Chi tiết người dùng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="bg-white rounded-lg shadow-sm mb-8">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-800">THÔNG TIN NGƯỜI DÙNG</h2>
+        <div class="flex items-center">
+            <a href="@Url.Action("DonHang", "Admin")" class="text-indigo-600 hover:text-indigo-800">
+                <i class="fa fa-arrow-left mr-2"></i>
+                <span>Quay lại</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Thông tin người dùng cột trái -->
+            <div>
+                <div class="mb-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mr-4">
+                            <i class="fa fa-user text-2xl text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-slate-800">@Model.HoTen</h3>
+                            <p class="text-slate-500">@Model.Taikhoan</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center mr-3">
+                                <i class="fa fa-calendar text-slate-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Ngày sinh</p>
+                                <p class="text-slate-800">@(Model.Ngaysinh.HasValue ? Model.Ngaysinh.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center mr-3">
+                                <i class="fa fa-map-marker-alt text-slate-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Địa chỉ</p>
+                                <p class="text-slate-800">@(string.IsNullOrEmpty(Model.DiachiKH) ? "Chưa cập nhật" : Model.DiachiKH)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin liên hệ cột phải -->
+            <div>
+                <div class="p-6 bg-white border border-slate-200 rounded-lg">
+                    <h4 class="text-md font-semibold text-slate-800 mb-4">Thông tin liên hệ</h4>
+
+                    <div class="mb-4 pb-4 border-b border-slate-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fa fa-phone text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Số điện thoại</p>
+                                <p class="text-slate-800">@(string.IsNullOrEmpty(Model.DienthoaiKH) ? "Chưa cập nhật" : Model.DienthoaiKH)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fa fa-envelope text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Email</p>
+                                <p class="text-slate-800">@(string.IsNullOrEmpty(Model.Email) ? "Chưa cập nhật" : Model.Email)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Các đơn hàng gần đây (phần bổ sung) -->
+@if (ViewBag.CustomerOrders != null && ViewBag.CustomerOrders.Count > 0)
+{
+    <div class="bg-white rounded-lg shadow-sm">
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="text-lg font-semibold text-slate-800">ĐƠN HÀNG GẦN ĐÂY</h2>
+        </div>
+        <div class="p-6">
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="py-3 px-4 text-left text-sm font-medium text-slate-600">Mã đơn hàng</th>
+                            <th class="py-3 px-4 text-left text-sm font-medium text-slate-600">Ngày đặt</th>
+                            <th class="py-3 px-4 text-left text-sm font-medium text-slate-600">Trạng thái</th>
+                            <th class="py-3 px-4 text-left text-sm font-medium text-slate-600">Tổng tiền</th>
+                            <th class="py-3 px-4 text-left text-sm font-medium text-slate-600">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in ViewBag.CustomerOrders)
+                        {
+                            <tr class="border-b border-slate-100">
+                                <td class="py-3 px-4 text-sm text-slate-800">@order.MaDonHang</td>
+                                <td class="py-3 px-4 text-sm text-slate-800">@(order.Ngaydat.HasValue ? order.Ngaydat.Value.ToString("dd/MM/yyyy") : "")</td>
+                                <td class="py-3 px-4">
+                                    @if (order.Tinhtranggiaohang == true)
+                                    {
+                                        <span class="status-badge success">Đã giao hàng</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge pending">Chưa giao hàng</span>
+                                    }
+                                </td>
+                                <td class="py-3 px-4 text-sm text-slate-800">@String.Format("{0:n0}", order.TongTien) VNĐ</td>
+                                <td class="py-3 px-4">
+                                    <div class="flex space-x-2">
+                                        <a href="@Url.Action("Chitietdonhang", "Admin", new { id = order.MaDonHang })" class="text-indigo-600 hover:text-indigo-800">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Suadonhang", "Admin", new { id = order.MaDonHang })" class="text-orange-600 hover:text-orange-800">
+                                            <i class="fa fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

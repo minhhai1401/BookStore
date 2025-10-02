@@ -1,0 +1,691 @@
+﻿@model IEnumerable<MvcBookStore.Models.CHITIETDONTHANG>
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    var donhang = ViewBag.DonHang as MvcBookStore.Models.DONDATHANG;
+    bool isCanceled = donhang.Ngaygiao == null;
+
+    // Tính tổng tiền và số lượng ở đây một lần
+    decimal tongTien = 0;
+    int tongSoLuong = 0;
+
+    foreach (var item in Model)
+    {
+        decimal thanhTien = (decimal)(item.Soluong * item.Dongia);
+        tongTien += thanhTien;
+        tongSoLuong += item.Soluong ?? 0;
+    }
+}
+
+<style>
+    .order-detail-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+        font-weight: 600;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: #3498db;
+    }
+
+    .order-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .order-details {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .order-summary {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header {
+        background: #2c3e50;
+        color: white;
+        padding: 15px 20px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .detail-header i {
+        margin-right: 10px;
+    }
+
+    .detail-body {
+        padding: 20px;
+    }
+
+    .order-id {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+    }
+
+    .order-id i {
+        font-size: 1.2rem;
+        margin-right: 10px;
+        color: #3498db;
+    }
+
+    .order-status {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .status-badge {
+        margin-right: 10px;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .status-badge i {
+        margin-right: 5px;
+    }
+
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge-secondary {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+
+    .info-group {
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #2c3e50;
+        font-weight: 500;
+    }
+
+    .product-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .product-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .product-item:last-child {
+        border-bottom: none;
+    }
+
+    .product-image {
+        width: 80px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+
+    .product-image:hover {
+        transform: scale(1.05);
+    }
+
+    .product-details {
+        flex-grow: 1;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+
+    .product-meta {
+        display: flex;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .product-meta div {
+        margin-right: 15px;
+    }
+
+    .product-price {
+        color: #e74c3c;
+        font-weight: 600;
+    }
+
+    .order-summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .order-summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        color: #7f8c8d;
+    }
+
+    .summary-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .summary-total {
+        font-size: 1.2rem;
+        color: #e74c3c;
+    }
+
+    .timeline {
+        position: relative;
+        padding: 20px 0 20px 40px;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 15px;
+        width: 2px;
+        background: #3498db;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -40px;
+        top: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #3498db;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+
+    .timeline-dot i {
+        color: #3498db;
+        font-size: 14px;
+    }
+
+    .timeline-dot.active {
+        background: #3498db;
+    }
+
+    .timeline-dot.active i {
+        color: white;
+    }
+
+    .timeline-dot.future {
+        background: #ecf0f1;
+        border-color: #bdc3c7;
+    }
+
+    .timeline-dot.future i {
+        color: #bdc3c7;
+    }
+
+    .timeline-dot.canceled {
+        background: #e74c3c;
+        border-color: #e74c3c;
+    }
+
+    .timeline-dot.canceled i {
+        color: white;
+    }
+
+    .timeline-content {
+        background: white;
+        padding: 15px;
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #2c3e50;
+    }
+
+    .timeline-date {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+    }
+
+    .timeline-description {
+        margin-top: 10px;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .action-buttons {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        background: #f8f9fa;
+        border-top: 1px solid #eee;
+        border-radius: 0 0 10px 10px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn i {
+        margin-right: 5px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: #7f8c8d;
+        border: 1px solid #bdc3c7;
+    }
+
+    .btn-secondary:hover {
+        background: #ecf0f1;
+        color: #2c3e50;
+        border-color: #95a5a6;
+    }
+
+    .btn-primary {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c0392b;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+    }
+
+    .canceled-overlay {
+        position: relative;
+    }
+
+    .canceled-overlay::after {
+        content: 'ĐƠN HÀNG ĐÃ HỦY';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #e74c3c;
+        transform: rotate(-10deg);
+        pointer-events: none;
+        border: 3px solid #e74c3c;
+        border-radius: 10px;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .order-content {
+            flex-direction: column;
+        }
+
+        .order-status {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .status-badge {
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<div class="order-detail-container">
+    <h2 class="page-title">Chi Tiết Đơn Hàng #@donhang.MaDonHang</h2>
+
+    <div class="order-content">
+        <div class="order-details">
+            <div class="detail-card @(isCanceled ? "canceled-overlay" : "")">
+                <div class="detail-header">
+                    <span><i class="fa fa-info-circle"></i> Thông Tin Đơn Hàng</span>
+
+                    @if (!isCanceled)
+                    {
+                        if (donhang.Tinhtranggiaohang == true)
+                        {
+                            <span class="status-badge badge-success">
+                                <i class="fa fa-check-circle"></i> Đã giao hàng
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge badge-warning">
+                                <i class="fa fa-clock-o"></i> Đang xử lý
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="status-badge badge-danger">
+                            <i class="fa fa-times-circle"></i> Đã hủy
+                        </span>
+                    }
+                </div>
+                <div class="detail-body">
+                    <div class="order-id">
+                        <i class="fa fa-shopping-bag"></i> Đơn hàng #@donhang.MaDonHang
+                    </div>
+
+                    <div class="order-status">
+                        @if (donhang.Dathanhtoan == true)
+                        {
+                            <span class="status-badge badge-success">
+                                <i class="fa fa-credit-card"></i> Đã thanh toán
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge badge-secondary">
+                                <i class="fa fa-credit-card"></i> Chưa thanh toán
+                            </span>
+                        }
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Ngày đặt hàng</div>
+                        <div class="info-value">@String.Format("{0:dd/MM/yyyy HH:mm}", donhang.Ngaydat)</div>
+                    </div>
+
+                    @if (!isCanceled)
+                    {
+                        <div class="info-group">
+                            <div class="info-label">Ngày giao dự kiến</div>
+                            <div class="info-value">@String.Format("{0:dd/MM/yyyy}", donhang.Ngaygiao)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-header">
+                    <i class="fa fa-truck"></i> Trạng Thái Đơn Hàng
+                </div>
+                <div class="detail-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-dot active">
+                                <i class="fa fa-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Đã đặt hàng</div>
+                                <div class="timeline-date">@String.Format("{0:dd/MM/yyyy HH:mm}", donhang.Ngaydat)</div>
+                                <div class="timeline-description">
+                                    Đơn hàng của bạn đã được tiếp nhận và đang chờ xử lý.
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (isCanceled)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-dot canceled">
+                                    <i class="fa fa-times"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Đã hủy đơn hàng</div>
+                                    <div class="timeline-date">-</div>
+                                    <div class="timeline-description">
+                                        Đơn hàng đã bị hủy theo yêu cầu của bạn.
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-dot @(donhang.Tinhtranggiaohang == true ? "active" : "future")">
+                                    <i class="fa fa-truck"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Đang giao hàng</div>
+                                    <div class="timeline-date">
+                                        @if (donhang.Tinhtranggiaohang == true)
+                                        {
+                                            <span>@String.Format("{0:dd/MM/yyyy}", donhang.Ngaygiao.Value.AddDays(-1))</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Dự kiến: @String.Format("{0:dd/MM/yyyy}", donhang.Ngaygiao.Value.AddDays(-1))</span>
+                                        }
+                                    </div>
+                                    <div class="timeline-description">
+                                        @if (donhang.Tinhtranggiaohang == true)
+                                        {
+                                            <span>Đơn hàng đã được giao cho đơn vị vận chuyển.</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Đơn hàng sẽ được giao cho đơn vị vận chuyển.</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-dot @(donhang.Tinhtranggiaohang == true ? "active" : "future")">
+                                    <i class="fa fa-check-circle"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Giao hàng thành công</div>
+                                    <div class="timeline-date">
+                                        @if (donhang.Tinhtranggiaohang == true)
+                                        {
+                                            <span>@String.Format("{0:dd/MM/yyyy}", donhang.Ngaygiao)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Dự kiến: @String.Format("{0:dd/MM/yyyy}", donhang.Ngaygiao)</span>
+                                        }
+                                    </div>
+                                    <div class="timeline-description">
+                                        @if (donhang.Tinhtranggiaohang == true)
+                                        {
+                                            <span>Đơn hàng đã được giao thành công.</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Đơn hàng sẽ được giao đến địa chỉ của bạn.</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-summary">
+            <div class="detail-card">
+                <div class="detail-header">
+                    <i class="fa fa-cubes"></i> Sản Phẩm Đặt Mua
+                </div>
+                <div class="detail-body">
+                    <ul class="product-list">
+                        @foreach (var item in Model)
+                        {
+                            var sach = ViewBag.SachInfo[item.Masach];
+                            decimal thanhTien = (decimal)(item.Soluong * item.Dongia);
+
+                            <li class="product-item">
+                                <img src="~/images/anhsp/@sach.Anhbia" alt="@sach.Tensach" class="product-image">
+                                <div class="product-details">
+                                    <div class="product-name">@sach.Tensach</div>
+                                    <div class="product-meta">
+                                        <div>Số lượng: @item.Soluong</div>
+                                        <div class="product-price">@String.Format("{0:#,##0}", item.Dongia) đ</div>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-header">
+                    <i class="fa fa-calculator"></i> Tổng Kết Đơn Hàng
+                </div>
+                <div class="detail-body">
+                    <div class="order-summary-item">
+                        <div class="summary-label">Tổng số sản phẩm</div>
+                        <div class="summary-value">@tongSoLuong</div>
+                    </div>
+                    <div class="order-summary-item">
+                        <div class="summary-label">Tổng tiền sản phẩm</div>
+                        <div class="summary-value">@String.Format("{0:#,##0}", tongTien) đ</div>
+                    </div>
+                    <div class="order-summary-item">
+                        <div class="summary-label">Phí vận chuyển</div>
+                        <div class="summary-value">0 đ</div>
+                    </div>
+                    <div class="order-summary-item">
+                        <div class="summary-label">Tổng thanh toán</div>
+                        <div class="summary-value summary-total">@String.Format("{0:#,##0}", tongTien) đ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <div class="action-buttons">
+            <div>
+                <a href="@Url.Action("LichSuDonHang", "Giohang")" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left"></i> Quay lại lịch sử đơn hàng
+                </a>
+            </div>
+            <div class="btn-group">
+                @if (!isCanceled && donhang.Tinhtranggiaohang == false)
+                {
+                    <a href="@Url.Action("HuyDonHang", "Giohang", new { id = donhang.MaDonHang })"
+                       class="btn btn-danger"
+                       onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này không?');">
+                        <i class="fa fa-times"></i> Hủy đơn hàng
+                    </a>
+                }
+                <a href="@Url.Action("Index", "BookStore")" class="btn btn-primary">
+                    <i class="fa fa-home"></i> Trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

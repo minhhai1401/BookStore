@@ -1,0 +1,203 @@
+﻿@model MvcBookStore.Models.KHACHHANG
+
+@{
+    ViewBag.Title = "Profile";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+
+@if (TempData["Thongbao"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Thongbao"]
+    </div>
+}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <style>
+        /* Reset mặc định */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .app__container {
+            background-color: #f5f5f5;
+            padding: 20px 0;
+        }
+
+        .grid {
+            width: 1200px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .grid__row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+
+        .grid__column-10 {
+            width: 83.3333%;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .grid__column-8 {
+            width: 66.6667%;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .profile {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .profile__heading {
+            margin-bottom: 20px;
+        }
+
+        .profile__heading-title {
+            font-size: 24px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .profile__heading-mota {
+            font-size: 14px;
+            color: #666;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+
+        .profile__info {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .profile__info-item {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+            .profile__info-item td {
+                padding: 12px 0;
+                font-size: 16px;
+            }
+
+        .profile__info-item--label {
+            width: 150px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .profile__info-item td:nth-child(2) {
+            color: #333;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn--primary {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+        }
+
+            .btn--primary:hover {
+                background-color: #0056b3;
+                cursor: pointer;
+            }
+
+        .mt-2 {
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="app__container">
+        <div class="grid">
+            <div class="grid__row app__content">
+                <div class="grid__column-10">
+                    <div class="profile">
+                        <div class="profile__heading">
+                            <h1 class="profile__heading-title">Hồ Sơ Của Tôi</h1>
+                            <div class="profile__heading-mota">Quản lí thông tin hồ sơ để bảo mật tài khoản</div>
+                        </div>
+                        <hr>
+                        <div class="profile_body">
+                            <div class="grid__row">
+                                <div class="grid__column-8">
+                                    <table class="profile__info">
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Tài Khoản</td>
+                                            <td>nguyenvan123</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Email</td>
+                                            <td>nguyen@example.com</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Họ Tên</td>
+                                            <td>Nguyễn Văn A</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Mật khẩu</td>
+                                            <td>********</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Số điện thoại</td>
+                                            <td>0123456789</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Địa chỉ</td>
+                                            <td>123 Đường ABC, Quận XYZ</td>
+                                        </tr>
+                                        <tr class="profile__info-item">
+                                            <td class="profile__info-item--label">Ngày sinh</td>
+                                            <td>01-01-1990</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-2">
+            @Html.ActionLink("Sửa hồ sơ", "EditProfile", "Nguoidung", new { @class = "btn btn--primary" })
+        </div>
+    </div>
+</body>
+</html>

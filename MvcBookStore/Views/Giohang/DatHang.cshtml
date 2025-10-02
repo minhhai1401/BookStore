@@ -1,0 +1,695 @@
+﻿@using MvcBookStore.Models
+@model List<Giohang>
+@{
+    ViewBag.Title = "Xác Nhận Đơn Hàng";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    KHACHHANG kh = (KHACHHANG)Session["Taikhoan"];
+}
+
+<div class="checkout-container">
+    <h2 class="page-title">Xác Nhận Đơn Hàng</h2>
+
+    <div class="checkout-content">
+        <div class="checkout-left">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-user"></i> Thông Tin Khách Hàng
+                </div>
+                <div class="card-body">
+                    <div class="customer-info">
+                        <div class="info-row">
+                            <div class="info-label">Họ tên:</div>
+                            <div class="info-value">@kh.HoTen</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Địa chỉ:</div>
+                            <div class="info-value">@kh.DiachiKH</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Điện thoại:</div>
+                            <div class="info-value">@kh.DienthoaiKH</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Email:</div>
+                            <div class="info-value">@kh.Email</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-shopping-cart"></i> Sản Phẩm Đặt Mua
+                </div>
+                <div class="card-body">
+                    <ul class="product-list">
+                        @foreach (var item in Model)
+                        {
+                            <li class="product-item">
+                                <img class="product-image" src="~/images/anhsp/@item.sAnhbia" alt="@item.sTensach" />
+                                <div class="product-details">
+                                    <div class="product-name">@item.sTensach</div>
+                                    <div class="product-price">@String.Format("{0:#,##0}", item.dDonggia) đ</div>
+                                    <div class="product-quantity">Số lượng: @item.iSoluong</div>
+                                </div>
+                                <div class="product-total">
+                                    @String.Format("{0:#,##0}", item.dThanhtien) đ
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-credit-card"></i> Phương Thức Thanh Toán
+                </div>
+                <div class="card-body">
+                    <div class="payment-methods">
+                        <div class="payment-option selected" onclick="selectPayment(this, 'cod')">
+                            <input type="radio" name="payment" value="cod" checked />
+                            <div class="payment-logo">
+                                <i class="fa fa-money" style="font-size: 24px; color: #2ecc71;"></i>
+                            </div>
+                            <div class="payment-info">
+                                <div class="payment-name">Thanh toán khi nhận hàng (COD)</div>
+                                <div class="payment-description">Thanh toán bằng tiền mặt khi nhận hàng tại nhà</div>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" onclick="selectPayment(this, 'momo')">
+                            <input type="radio" name="payment" value="momo" />
+                            <div class="payment-logo">
+                                <i class="fa fa-mobile" style="font-size: 24px; color: #ae2070;"></i>
+                            </div>
+                            <div class="payment-info">
+                                <div class="payment-name">Thanh toán qua Ví MoMo</div>
+                                <div class="payment-description">Quét mã QR hoặc chuyển khoản qua ví điện tử MoMo</div>
+                            </div>
+                        </div>
+
+                        @*<div class="payment-option" onclick="selectPayment(this, 'vnpay')">
+                            <input type="radio" name="payment" value="vnpay" />
+                            <div class="payment-logo">
+                                <i class="fa fa-credit-card" style="font-size: 24px; color: #0066b3;"></i>
+                            </div>
+                            <div class="payment-info">
+                                <div class="payment-name">Thanh toán qua VNPAY</div>
+                                <div class="payment-description">Thanh toán trực tuyến qua cổng thanh toán VNPAY</div>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" onclick="selectPayment(this, 'bank')">
+                            <input type="radio" name="payment" value="bank" />
+                            <div class="payment-logo">
+                                <i class="fa fa-university" style="font-size: 24px; color: #3498db;"></i>
+                            </div>
+                            <div class="payment-info">
+                                <div class="payment-name">Chuyển khoản ngân hàng</div>
+                                <div class="payment-description">Chuyển khoản qua tài khoản ngân hàng của BookShop</div>
+                            </div>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-right">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-calculator"></i> Tổng Kết Đơn Hàng
+                </div>
+                <div class="card-body">
+                    <div class="summary-item">
+                        <div class="summary-label">Tổng số sản phẩm</div>
+                        <div class="summary-value">@(ViewBag.Tongsoluong != null ? ViewBag.Tongsoluong : 0)</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Tổng tiền sản phẩm</div>
+                        <div class="summary-value">@(ViewBag.Tongtien != null ? String.Format("{0:#,##0}", ViewBag.Tongtien) : "0") đ</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Phí vận chuyển</div>
+                        <div class="summary-value">0 đ</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Tổng thanh toán</div>
+                        <div class="summary-value summary-total">@(ViewBag.Tongtien != null ? String.Format("{0:#,##0}", ViewBag.Tongtien) : "0") đ</div>
+                    </div>
+
+                    <div class="order-note">
+                        * Đơn hàng sẽ được giao trong vòng 5-7 ngày làm việc kể từ khi đặt hàng thành công
+                    </div>
+
+                    @using (Html.BeginForm("XuLyThanhToan", "Giohang", FormMethod.Post))
+                    {
+                        <input type="hidden" name="paymentMethod" id="paymentMethod" value="cod" />
+                        <div class="actions">
+                            <a href="@Url.Action("GioHang", "Giohang")" class="btn btn-back">
+                                <i class="fa fa-arrow-left"></i> Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" class="btn btn-confirm" id="confirmButton">
+                                <i class="fa fa-check"></i> Xác nhận đặt hàng
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal MoMo -->
+<div id="momoModal" class="payment-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">Thanh toán qua MoMo</div>
+            <button class="close-modal" onclick="closeModal('momoModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="qr-content">
+                <div class="qr-code">
+                    <img src="~/images/momo-qr.png" alt="MoMo QR Code" style="width: 100%; height: 100%;" onerror="this.src='/Content/placeholder-qr.png'">
+                </div>
+                <div class="payment-instructions">
+                    <h4>Hướng dẫn thanh toán:</h4>
+                    <ol>
+                        <li>Mở ứng dụng MoMo trên điện thoại</li>
+                        <li>Chọn "Quét mã QR"</li>
+                        <li>Quét mã QR ở trên</li>
+                        <li>Xác nhận thanh toán số tiền: <strong>@String.Format("{0:#,##0}", ViewBag.Tongtien) đ</strong></li>
+                        <li>Hoàn tất thanh toán trên ứng dụng MoMo</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal VNPAY -->
+<!--<div id="vnpayModal" class="payment-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">Thanh toán qua VNPAY</div>
+            <button class="close-modal" onclick="closeModal('vnpayModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="qr-content">
+                <div class="qr-code">
+                    <img src="~/images/vnpay-qr.png" alt="VNPAY QR Code" style="width: 100%; height: 100%;" onerror="this.src='/Content/placeholder-qr.png'">
+                </div>
+                <div class="payment-instructions">
+                    <h4>Hướng dẫn thanh toán:</h4>
+                    <ol>
+                        <li>Mở ứng dụng ngân hàng hoặc VNPAY trên điện thoại</li>
+                        <li>Chọn chức năng "Quét mã QR"</li>
+                        <li>Quét mã QR ở trên</li>
+                        <li>Xác nhận thanh toán số tiền: <strong>@String.Format("{0:#,##0}", ViewBag.Tongtien) đ</strong></li>
+                        <li>Hoàn tất thanh toán</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>-->
+
+<!-- Modal Bank Transfer -->
+<!--<div id="bankModal" class="payment-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">Chuyển khoản ngân hàng</div>
+            <button class="close-modal" onclick="closeModal('bankModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="bank-info">
+                <h4>Thông tin tài khoản:</h4>
+                <p><strong>Tên ngân hàng:</strong> Vietcombank</p>
+                <p><strong>Chủ tài khoản:</strong> BOOK SHOP</p>
+                <p><strong>Số tài khoản:</strong> 1234567890</p>
+                <p><strong>Chi nhánh:</strong> Hồ Chí Minh</p>
+                <p><strong>Số tiền:</strong> <span style="color: #e74c3c; font-weight: bold;">@String.Format("{0:#,##0}", ViewBag.Tongtien) đ</span></p>
+                <p><strong>Nội dung chuyển khoản:</strong> <span style="font-weight: bold;">BOOKSHOP @kh.MaKH</span></p>
+
+                <div class="payment-instructions">
+                    <h4>Lưu ý:</h4>
+                    <ul>
+                        <li>Vui lòng ghi đúng nội dung chuyển khoản để chúng tôi xác nhận đơn hàng của bạn</li>
+                        <li>Đơn hàng sẽ được xử lý sau khi chúng tôi nhận được thanh toán</li>
+                        <li>Nếu cần hỗ trợ, vui lòng liên hệ hotline: <strong>065 4089</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>-->
+
+<script>
+    function selectPayment(element, method) {
+        // Bỏ chọn tất cả
+        document.querySelectorAll('.payment-option').forEach(function (option) {
+            option.classList.remove('selected');
+        });
+
+        // Chọn phương thức mới
+        element.classList.add('selected');
+
+        // Cập nhật radio button
+        element.querySelector('input[type="radio"]').checked = true;
+
+        // Cập nhật giá trị phương thức thanh toán
+        document.getElementById('paymentMethod').value = method;
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+</script>
+
+<style>
+    .checkout-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+        font-weight: 600;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #3498db;
+        }
+
+    .checkout-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+    }
+
+    .checkout-left {
+        flex: 3;
+        min-width: 300px;
+    }
+
+    .checkout-right {
+        flex: 2;
+        min-width: 300px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card-header {
+        background: #2c3e50;
+        color: white;
+        padding: 15px 20px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+        .card-header i {
+            margin-right: 10px;
+        }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .customer-info {
+        margin-bottom: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+    .info-label {
+        width: 140px;
+        color: #7f8c8d;
+        font-weight: 500;
+    }
+
+    .info-value {
+        flex: 1;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .product-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .product-item {
+        display: flex;
+        padding: 15px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+    .product-image {
+        width: 80px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .product-details {
+        flex: 1;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .product-price {
+        color: #e74c3c;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .product-quantity {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .product-total {
+        text-align: right;
+        font-weight: 700;
+        color: #e74c3c;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+    .summary-label {
+        color: #7f8c8d;
+    }
+
+    .summary-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .summary-total {
+        font-size: 1.3rem;
+        color: #e74c3c;
+        font-weight: 700;
+    }
+
+    .payment-methods {
+        margin-top: 20px;
+    }
+
+    .payment-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 15px;
+        border: 1px solid #ecf0f1;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .payment-option:hover,
+        .payment-option.selected {
+            border-color: #3498db;
+            background: #f8fafc;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+    .payment-logo {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        margin-right: 10px;
+    }
+
+    .payment-info {
+        flex: 1;
+    }
+
+    .payment-name {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .payment-description {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+        margin-top: 3px;
+    }
+
+    .order-note {
+        margin-top: 20px;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+    .btn-back {
+        background: transparent;
+        color: #7f8c8d;
+        border: 1px solid #bdc3c7;
+    }
+
+        .btn-back:hover {
+            background: #ecf0f1;
+            color: #2c3e50;
+            border-color: #95a5a6;
+        }
+
+    .btn-confirm {
+        background: #27ae60;
+        color: white;
+        font-weight: 600;
+        padding: 12px 25px;
+    }
+
+        .btn-confirm:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.2);
+        }
+
+    /* Payment modal styles */
+    .payment-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        animation: fadeIn 0.3s;
+    }
+
+    .modal-content {
+        position: relative;
+        background: #fff;
+        max-width: 500px;
+        width: 90%;
+        margin: 100px auto;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        animation: slideDown 0.4s;
+    }
+
+    @@keyframes slideDown {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        font-size: 1.2rem;
+        color: #2c3e50;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #7f8c8d;
+        cursor: pointer;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .qr-content {
+        text-align: center;
+    }
+
+    .qr-code {
+        width: 200px;
+        height: 200px;
+        border: 1px solid #eee;
+        padding: 10px;
+        margin: 10px auto;
+    }
+
+    .payment-instructions {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        line-height: 1.5;
+        margin-top: 15px;
+    }
+
+        .payment-instructions ol {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .payment-instructions li {
+            margin-bottom: 8px;
+        }
+
+    .card-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    .form-input {
+        padding: 10px;
+        border: 1px solid #dcdde1;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+
+    .card-row {
+        display: flex;
+        gap: 15px;
+    }
+
+        .card-row .form-group {
+            flex: 1;
+        }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .checkout-content {
+            flex-direction: column;
+        }
+
+        .info-row {
+            flex-direction: column;
+        }
+
+        .info-label {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .card-row {
+            flex-direction: column;
+        }
+    }
+</style>

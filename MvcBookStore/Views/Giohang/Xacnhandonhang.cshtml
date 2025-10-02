@@ -1,0 +1,192 @@
+﻿@{
+    ViewBag.Title = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+
+<div class="success-container">
+    <div class="success-icon">
+        <i>✓</i>
+    </div>
+
+    <h1 class="success-title">Đặt hàng thành công!</h1>
+
+    <div class="divider"></div>
+
+    <p class="success-message">
+        Cảm ơn bạn đã đặt hàng tại <strong>BookShop</strong>. Đơn hàng của bạn đã được tiếp nhận và đang được xử lý. Chúng tôi sẽ giao hàng đến địa chỉ của bạn trong thời gian sớm nhất.
+    </p>
+
+    <div class="extra-info">
+        <div class="info-title">Thông tin giao hàng</div>
+        <p class="info-text">
+            Đơn hàng sẽ được giao trong vòng 5-7 ngày làm việc kể từ ngày đặt hàng. Bạn sẽ nhận được thông báo qua email hoặc điện thoại khi đơn hàng được vận chuyển. Vui lòng đảm bảo có người nhận hàng tại địa chỉ đã đăng ký.
+        </p>
+    </div>
+
+    <div class="btn-group">
+        <a href="@Url.Action("Index", "BookStore")" class="btn btn-primary mr-2">
+            <i class="fa fa-shopping-cart"></i> Tiếp tục mua sắm
+        </a>
+        <a href="@Url.Action("LichSuDonHang", "Giohang")" class="btn btn-secondary">
+            <i class="fa fa-history"></i> Xem lịch sử đơn hàng
+        </a>
+    </div>
+</div>
+
+<style>
+    .success-container {
+        max-width: 800px;
+        margin: 4rem auto;
+        text-align: center;
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 25px rgba(0, 0, 0, 0.1);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .success-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px;
+        height: 100px;
+        background: rgba(39, 174, 96, 0.1);
+        border-radius: 50%;
+        color: #27ae60;
+        font-size: 4rem;
+        margin-bottom: 2rem;
+        animation: scaleIn 0.5s ease-out 0.3s both;
+    }
+
+    @@keyframes scaleIn {
+        from {
+            transform: scale(0);
+        }
+
+        to {
+            transform: scale(1);
+        }
+    }
+
+    .success-title {
+        color: #2c3e50;
+        font-size: 2.2rem;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+        animation: fadeIn 0.5s ease-out 0.6s both;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .divider {
+        width: 80px;
+        height: 4px;
+        background: #27ae60;
+        margin: 1.5rem auto 2rem;
+        border-radius: 2px;
+    }
+
+    .success-message {
+        color: #555;
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        animation: fadeIn 0.5s ease-out 0.8s both;
+    }
+
+    .extra-info {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2.5rem;
+        animation: fadeIn 0.5s ease-out 1s both;
+    }
+
+    .info-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .info-text {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        animation: fadeIn 0.5s ease-out 1.2s both;
+    }
+
+    @@media (max-width: 576px) {
+        .btn-group {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: #3498db;
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+    .btn-secondary {
+        background: transparent;
+        color: #7f8c8d;
+        border: 1px solid #bdc3c7;
+    }
+
+        .btn-secondary:hover {
+            background: #ecf0f1;
+            color: #2c3e50;
+            border-color: #95a5a6;
+        }
+
+    .order-number {
+        font-weight: 700;
+        color: #e74c3c;
+    }
+</style>

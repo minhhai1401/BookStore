@@ -1,0 +1,82 @@
+﻿@using MvcBookStore.Models
+@using PagedList.Mvc;
+@model PagedList.PagedList<SACH>
+<style>
+    .Trang li {
+        display: inline;
+        letter-spacing: 10px;
+    }
+</style>
+@{
+    ViewBag.Title = "BOOK SHOP";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+<h3 class="text-center">
+    @if (!string.IsNullOrEmpty(ViewBag.CurrentFilter))
+    {
+        string searchTypeDisplay = "Tên sách";
+        if (ViewBag.SearchType == "DanhMuc") { searchTypeDisplay = "Danh mục"; }
+        else if (ViewBag.SearchType == "TacGia") { searchTypeDisplay = "Tác giả"; }
+        else if (ViewBag.SearchType == "TheLoai") { searchTypeDisplay = "Thể loại"; }
+
+        <text>Kết quả tìm kiếm theo @searchTypeDisplay cho: "@ViewBag.CurrentFilter"</text>
+    }
+    else
+    {
+        <text>Sách mới cập nhật</text>
+    }
+</h3>
+
+<div class="row">
+    @if (Model.Any())
+    {
+        foreach (var sach in Model)
+        {
+            <div class="col-xl-3 col-lg-4 col-md-4 col-12">
+                <div class="single-product">
+                    <div class="product-img">
+                        <a href="@Url.Action("Details", "BookStore", new { id = sach.Masach })">
+                            <img class="default-img" src="~/images/anhsp/@sach.Anhbia" alt="@sach.Tensach">
+                            <img class="hover-img" src="~/images/anhsp/@sach.Anhbia" alt="@sach.Tensach">
+                        </a>
+                        <div class="button-head">
+                            <div class="product-action">
+                                <a href="@Url.Action("Details", "BookStore", new { id = sach.Masach })" title="Thông tin chi tiết">
+                                    <i class="ti-eye"></i><span>Xem nhanh</span>
+                                </a>
+                                <a title="Wishlist" href="#"><i class="ti-heart"></i><span>Thêm vào yêu thích</span></a>
+                            </div>
+                            <div class="product-action-2">
+                                @if (sach.Soluongton > 0)
+                                {
+                                    <a href="@Url.Action("ThemGiohang", "GioHang", new { iMasach = sach.Masach, strURL = Request.Url.ToString() })">Thêm vào giỏ</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-content text-center">
+                        <h3><a href="@Url.Action("Details", "BookStore", new { id = sach.Masach })">@sach.Tensach</a></h3>
+                        <div class="product-price">
+                            @if (sach.Soluongton > 0)
+                            {
+                                <span>@String.Format("{0:#,##0}", sach.Giaban) VNĐ</span>
+                            }
+                            else
+                            {
+                                <span>Hết hàng</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-center">Không tìm thấy sách nào phù hợp.</p>
+    }
+</div>
+
+<div class="Trang">
+    @Html.PagedListPager(Model, page => Url.Action("Search", new { page = page, searchString = ViewBag.CurrentFilter, searchType = ViewBag.SearchType }))
+</div>

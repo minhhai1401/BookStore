@@ -1,0 +1,559 @@
+﻿@using MvcBookStore.Models
+@model List<Giohang>
+@{
+    ViewBag.Title = "Giỏ hàng";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+
+<div class="cart-container">
+    <h2 class="page-title">Giỏ Hàng Của Bạn</h2>
+
+    @if (Model.Count > 0)
+    {
+        <div class="cart-content">
+            <div class="cart-items">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-shopping-cart"></i> Sản Phẩm Trong Giỏ Hàng
+                    </div>
+                    <div class="card-body">
+                        <ul class="product-list">
+                            @foreach (var item in Model)
+                            {
+                                <li class="product-item">
+                                    <img class="product-image" src="~/images/anhsp/@item.sAnhbia" alt="@item.sTensach" />
+                                    <div class="product-details">
+                                        <div class="product-name">@item.sTensach</div>
+                                        <div class="product-price">@String.Format("{0:#,##0}", item.dDonggia) đ</div>
+
+                                        @using (Html.BeginForm("CapnhatGiohang", "Giohang", new { @iMaSp = item.iMasach }))
+                                        {
+                                            <div class="product-quantity">
+                                                <span>Số lượng:</span>
+                                                <input type="number" min="1" name="txtSoluong" value="@item.iSoluong" class="quantity-input" />
+                                                <button type="submit" class="btn btn-update">
+                                                    <i class="fa fa-refresh"></i> Cập nhật
+                                                </button>
+                                            </div>
+                                        }
+
+                                        <div class="product-actions">
+                                            <a href="@Url.Action("Details", "BookStore", new { id = item.iMasach })" class="btn btn-view">
+                                                <i class="fa fa-info-circle"></i> Chi tiết
+                                            </a>
+                                            <a href="@Url.Action("XoaGiohang", "Giohang", new { @iMaSP = item.iMasach })" class="btn btn-delete">
+                                                <i class="fa fa-trash"></i> Xóa
+                                            </a>
+                                        </div>
+
+                                        <div class="product-total">
+                                            Thành tiền: @String.Format("{0:#,##0}", item.dThanhtien) đ
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-calculator"></i> Tổng Kết Đơn Hàng
+                    </div>
+                    <div class="card-body">
+                        <div class="summary-item">
+                            <div class="summary-label">Tổng số sản phẩm</div>
+                            <div class="summary-value">@ViewBag.Tongsoluong</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Tổng tiền sản phẩm</div>
+                            <div class="summary-value">@String.Format("{0:#,##0}", ViewBag.Tongtien) đ</div>
+                        </div>
+                        @*<div class="summary-item">
+                            <div class="summary-label">Phí vận chuyển</div>
+                            <div class="summary-value">Miễn phí</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Giảm giá</div>
+                            <div class="summary-value summary-discount">0 đ</div>
+                        </div>*@
+                        <div class="summary-item">
+                            <div class="summary-label">Tổng cộng</div>
+                            <div class="summary-value summary-total">@String.Format("{0:#,##0}", ViewBag.Tongtien) đ</div>
+                        </div>
+
+                        @*<div class="coupon-form">
+                            <input type="text" class="coupon-input" placeholder="Nhập mã giảm giá" />
+                            <button class="coupon-btn">Áp dụng</button>
+                        </div>
+
+                        <div class="shipping-options">
+                            <div class="shipping-option">
+                                <input type="radio" name="shipping" id="shipping-standard" checked />
+                                <label for="shipping-standard">Giao hàng tiêu chuẩn (2-5 ngày)</label>
+                                <span class="shipping-price">Miễn phí</span>
+                            </div>
+                            <div class="shipping-option">
+                                <input type="radio" name="shipping" id="shipping-fast" />
+                                <label for="shipping-fast">Giao hàng nhanh (1-2 ngày)</label>
+                                <span class="shipping-price">30,000 đ</span>
+                            </div>
+                        </div>*@
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-credit-card"></i> Thanh Toán
+                    </div>
+                    <div class="card-body">
+                        <div class="cart-actions">
+                            <a href="@Url.Action("XoaTatcaGiohang", "Giohang")" class="btn btn-secondary">
+                                <i class="fa fa-trash"></i> Xóa Giỏ Hàng
+                            </a>
+                            <a href="@Url.Action("DatHang", "Giohang")" class="btn btn-primary">
+                                <i class="fa fa-check"></i> Tiến Hành Đặt Hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body empty-cart">
+                <div class="empty-cart-icon">
+                    <i class="fa fa-shopping-cart"></i>
+                </div>
+                <div class="empty-cart-message">
+                    Giỏ hàng của bạn đang trống
+                </div>
+                <a href="@Url.Action("Index", "BookStore")" class="continue-shopping">
+                    <i class="fa fa-arrow-left"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .cart-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+        font-weight: 600;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #3498db;
+        }
+
+    .cart-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+    }
+
+    .cart-items {
+        flex: 3;
+        min-width: 300px;
+    }
+
+    .cart-summary {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card-header {
+        background: #2c3e50;
+        color: white;
+        padding: 15px 20px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+        .card-header i {
+            margin-right: 10px;
+        }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .product-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .product-item {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 15px 0;
+        border-bottom: 1px solid #ecf0f1;
+        position: relative;
+    }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+    .product-image {
+        width: 100px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+
+        .product-image:hover {
+            transform: scale(1.05);
+        }
+
+    .product-details {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    .product-price {
+        color: #e74c3c;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+    .product-quantity {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .quantity-input {
+        width: 80px;
+        height: 40px;
+        border: 1px solid #dcdde1;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 1rem;
+        margin: 0 10px;
+        padding: 0 10px;
+    }
+
+    .quantity-btn {
+        background: none;
+        border: none;
+        color: #3498db;
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    .product-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .product-actions a {
+            text-decoration: none;
+        }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn i {
+            margin-right: 5px;
+        }
+
+    .btn-update {
+        background: #3498db;
+        color: white;
+    }
+
+        .btn-update:hover {
+            background: #2980b9;
+        }
+
+    .btn-view {
+        background: #f39c12;
+        color: white;
+    }
+
+        .btn-view:hover {
+            background: #e67e22;
+        }
+
+    .btn-delete {
+        background: #e74c3c;
+        color: white;
+    }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+    .product-total {
+        font-weight: 700;
+        color: #e74c3c;
+        font-size: 1.1rem;
+        margin-top: 10px;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+    .summary-label {
+        color: #7f8c8d;
+    }
+
+    .summary-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .summary-total {
+        font-size: 1.3rem;
+        color: #e74c3c;
+        font-weight: 700;
+    }
+
+    .summary-discount {
+        color: #27ae60;
+    }
+
+    .coupon-form {
+        display: flex;
+        margin-top: 15px;
+    }
+
+    .coupon-input {
+        flex: 1;
+        padding: 10px 15px;
+        border: 1px solid #dcdde1;
+        border-radius: 4px 0 0 4px;
+        font-size: 0.9rem;
+    }
+
+    .coupon-btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .coupon-btn:hover {
+            background: #2980b9;
+        }
+
+    .cart-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: #7f8c8d;
+        border: 1px solid #bdc3c7;
+    }
+
+        .btn-secondary:hover {
+            background: #ecf0f1;
+            color: #2c3e50;
+            border-color: #95a5a6;
+        }
+
+    .btn-primary {
+        background: #27ae60;
+        color: white;
+        font-size: 1.1rem;
+        padding: 12px 25px;
+    }
+
+        .btn-primary:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.2);
+        }
+
+    .empty-cart {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .empty-cart-icon {
+        font-size: 5rem;
+        color: #ecf0f1;
+        margin-bottom: 20px;
+    }
+
+    .empty-cart-message {
+        font-size: 1.3rem;
+        color: #7f8c8d;
+        margin-bottom: 30px;
+    }
+
+    .continue-shopping {
+        background: #3498db;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .continue-shopping i {
+            margin-right: 8px;
+        }
+
+        .continue-shopping:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+        }
+
+    .shipping-options {
+        margin-top: 20px;
+    }
+
+    .shipping-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+        padding: 10px 15px;
+        border: 1px solid #ecf0f1;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .shipping-option:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .shipping-option input {
+            margin-right: 10px;
+        }
+
+    .shipping-price {
+        margin-left: auto;
+        font-weight: 600;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .cart-content {
+            flex-direction: column;
+        }
+
+        .product-item {
+            flex-direction: column;
+            padding-bottom: 30px;
+        }
+
+        .product-image {
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            margin-top: 15px;
+        }
+
+        .cart-actions {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+            .cart-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+    }
+
+    @@media (max-width: 576px) {
+        .product-actions {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .quantity-input {
+            width: 60px;
+        }
+    }
+</style>
